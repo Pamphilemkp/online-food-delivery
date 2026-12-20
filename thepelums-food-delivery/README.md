@@ -97,11 +97,11 @@ The queries use joins (inner, left, self), subqueries (scalar, correlated, `IN`,
 | Q13 | Calculates each order's total bill (items plus delivery fee) | [q13.png](docs/screenshots/q13.png) |
 | Q14 | Compares each courier's salary with the average courier salary | [q14.png](docs/screenshots/q14.png) |
 | Q15 | Shows the best-selling item in each restaurant based on total quantity sold | [q15.png](docs/screenshots/q15.png) |
-| Q16 | delivery time of the delivered orders | [q16.png](docs/screenshots/q16.png) |
-| Q17 | customers who ordered from a restaurant with a rating above 4.5 | [q17.png](docs/screenshots/q17.png) |
-| Q18 | one list with all the people of the system | [q18.png](docs/screenshots/q18.png) |
-| Q19 | customer phone numbers with character functions | [q19.png](docs/screenshots/q19.png) |
-| Q20 | customers who made more than one order | [q20.png](docs/screenshots/q20.png) |
+| Q16 | Delivery time of the delivered orders | [q16.png](docs/screenshots/q16.png) |
+| Q17 | Customers who ordered from a restaurant with a rating above 4.5 | [q17.png](docs/screenshots/q17.png) |
+| Q18 | One list with all the people of the system | [q18.png](docs/screenshots/q18.png) |
+| Q19 | Customer phone numbers with character functions | [q19.png](docs/screenshots/q19.png) |
+| Q20 | Customers who made more than one order | [q20.png](docs/screenshots/q20.png) |
 
 Queries 6 and 15 are corrected versions of our first queries (see the comments in `04_queries.sql`). Queries 16 to 20 were added later.
 
