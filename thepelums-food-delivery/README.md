@@ -48,6 +48,8 @@ food-delivery/
 │   ├── er_diagram.png         ER diagram (er_diagram.svg is the same in vector format)
 │   ├── relational_model.md    relational model, constraints, normalization
 │   └── screenshots/           q01.png ... q20.png, the result of every query
+├── presentation/
+│   └── food_delivery_presentation.pptx   the slides
 ├── report/
 │   └── food_delivery_report.docx   the project report
 └── archive/
