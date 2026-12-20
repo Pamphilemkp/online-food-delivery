@@ -17,7 +17,7 @@ If you want to keep the old queries, put them back, but then retake the screensh
 ## Check before handing in
 
 1. **Screenshots:** q06, q15 and q16-q20 are generated (they look a bit different from the phpMyAdmin ones). Retake them in phpMyAdmin if you want all of them to look the same.
-2. **Database platform:** this design is MySQL/MariaDB. It does not run on Supabase (that is PostgreSQL). Use phpMyAdmin or Railway MySQL and say the same everywhere. Also make sure your project account on the cloud platform has both members as collaborators (the project description asks for it).
+2. **Database platform:** MariaDB with phpMyAdmin everywhere (README, report, scripts). No Supabase or PostgreSQL is used in this project.
 3. **Names and contributions:** the table says Pamphile did the ER diagram and relational model, Hephzibah the DDL and database setup. Change it if it is not what happened.
 4. **AI-use statement:** it is in the README and at the end of the report. Keep it true and follow the course rule.
 5. **Report:** open the Word file once, read it, and make sure you can explain every part (why order_details is a table, what ON DELETE RESTRICT does, how Q15 works).

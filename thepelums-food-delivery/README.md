@@ -56,7 +56,7 @@ food-delivery/
 
 ## How to run it
 
-The scripts work on MariaDB 10.4 or newer and on MySQL 8, so you can use phpMyAdmin (XAMPP) or a cloud database like Railway.
+The scripts work on MariaDB 10.4 or newer and on MySQL 8, and we ran them in phpMyAdmin (XAMPP).
 
 **phpMyAdmin**
 
@@ -74,7 +74,7 @@ mysql -u root -p < sql/03_dml_examples.sql
 mysql -u root -p < sql/04_queries.sql
 ```
 
-If your cloud database does not allow `CREATE DATABASE`, delete the first lines of `01_schema.sql` (`DROP DATABASE`, `CREATE DATABASE`, `USE`) and select your database before running the scripts.
+The first lines of `01_schema.sql` drop and create the database `delivery`. If you already have a database you want to use, delete those lines and select it before running the scripts.
 
 ## Queries
 

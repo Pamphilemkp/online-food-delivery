@@ -1,7 +1,7 @@
 -- ============================================================
 -- Online Food Delivery - CMPE343 term project
 -- 01_schema.sql : creates the database and the 6 tables (DDL)
--- Tested on MariaDB 10.4+ / MySQL 8 (phpMyAdmin, Railway)
+-- Tested on MariaDB 10.4+ / MySQL 8 (phpMyAdmin)
 -- ============================================================
 
 DROP DATABASE IF EXISTS delivery;
