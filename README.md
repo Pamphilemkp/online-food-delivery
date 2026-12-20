@@ -1,85 +1,85 @@
 # Online Food Delivery Platform
 
-**CMPE343 - Database Management Systems and Programming I** | Term Project | Fall 2026-2027
-Cyprus International University | Instructors: Prof. Dr. Melike Sah Direkoglu and Behnam Shahriari
+CMPE343 - Database Management Systems and Programming I, term project (Fall 2026-2027)
+Cyprus International University
 
-## Team
+## Who made this
 
-| Name | Student no. | Contribution |
+| Name | Student no. | What they did |
 |---|---|---|
 | Pamphile Kasongo Musonda | 22328426 | ER diagram and relational model |
 | Hephzibah Pelumi Adedeji | 22605775 | DDL and Supabase setup |
-| Both members | - | Sample data (DML), SQL queries, documentation and project report |
+| Both of us | - | Sample data (DML), SQL queries, documentation and the report |
 
 ## About the project
 
-For our term project we designed the database of an **online food delivery platform**, similar to the apps people use to order a meal from a local restaurant and have a courier bring it home. The assignment asked for a database with at least 6 tables, foreign keys, DML statements, and at least 15 queries that give management useful statistics. Our design has **12 tables** and **25 queries**.
+This is our database for an online food delivery platform, like the apps where you choose a restaurant, order a meal and a courier brings it to you. The assignment asked for at least 6 tables, foreign keys, DML statements and at least 15 queries for management. Our database has **12 tables** and **25 queries**.
 
-The system keeps track of:
+It stores:
 
-* **People**: customers who order food and couriers who deliver it (both are a kind of person, so they share name, e-mail, birth date and phone numbers)
-* **Restaurants and menus**: each restaurant offers many dishes, and each dish belongs to a category such as Starter, Main Course or Dessert
-* **Orders**: who ordered, from which restaurant, which courier delivered it, which promo code was used, and the order lines (dish, quantity, price)
-* **Payments and reviews**: how each order was paid, and the rating the customer gave afterwards
+* **people**: customers who order and couriers who deliver (both are a type of person, so they share name, e-mail, birth date and phone numbers)
+* **restaurants and menus**: every restaurant has many dishes and every dish has a category (Starter, Main Course, Dessert, ...)
+* **orders**: who ordered, from which restaurant, which courier delivered, which promo code was used, and the dishes inside the order
+* **payments and reviews**: how an order was paid and what rating the customer gave
 
-The queries answer questions a manager would ask, for example: which restaurants earn the most, how fast is each courier, which dishes are never ordered, when do customers order, and which customers should receive a first-order promotion.
+The queries answer things a manager would ask, for example which restaurant earns the most, how fast each courier is, which dishes are never ordered, and which customers never ordered at all.
 
 ## Design
 
-We followed the ER modelling method from our lectures (Chen notation):
+We drew the ER diagram in Chen notation, like in the lectures:
 
-* **Entities** are rectangles and **relationships** are diamonds, with cardinality written as 1 and M and **total participation** drawn as a double line.
-* **Generalization (ISA)**: `person` is the general entity, and `customer` and `courier` are its specializations.
-* **Weak entity**: `order_line` cannot exist without its order, so it is identified by the order plus a line number (the discriminator).
-* **Multivalued attribute**: a person can have several phone numbers, so they are stored in their own table `person_phone`.
-* **Composite attribute**: `address` is split into street, city and postal code.
-* **Derived attributes**: `age`, the order total and the line total are calculated in queries instead of being stored.
+* rectangles are entities, diamonds are relationships, cardinality is written as 1 and M, and a double line means total participation
+* **ISA**: `person` is the general entity and `customer` and `courier` are the specializations
+* **weak entity**: `order_line` only exists together with its order, so its key is the order plus a line number
+* **multivalued attribute**: a person can have many phone numbers, so they are in their own table, `person_phone`
+* **composite attribute**: `address` is split into street, city and postal code
+* **derived attributes**: `age`, the order total and the line total are calculated in the queries, not stored
 
-Then we converted the diagram to tables with the reduction rules from the course (foreign key on the "many" side, a separate table for multivalued attributes, a table with both keys for many-to-many relationships). All tables are in third normal form; the details, the list of constraints and our assumptions are in [docs/relational_model.md](docs/relational_model.md).
+After that we converted the diagram to tables with the rules from the slides (foreign key on the "many" side, a new table for multivalued attributes, and so on). The tables are in third normal form. The keys, constraints and assumptions are written in [docs/relational_model.md](docs/relational_model.md).
 
 ![ER diagram](docs/images/erd.png)
 
 ### Tables
 
-| Table | Description |
+| Table | What it stores |
 |---|---|
-| `person`, `customer`, `courier` | General person data with the customer and courier specializations |
-| `person_phone` | Phone numbers of a person (multivalued attribute) |
-| `restaurant`, `category`, `menu_item` | Restaurants, dish categories and the dishes they offer |
-| `promo_code` | Discount codes with an expiry date |
-| `orders`, `order_line` | Orders and the dishes inside them (`order_line` is the weak entity) |
-| `payment`, `review` | One payment and at most one review per order |
+| `person`, `customer`, `courier` | basic person data and the two specializations |
+| `person_phone` | phone numbers of a person (multivalued attribute) |
+| `restaurant`, `category`, `menu_item` | restaurants, dish categories and the dishes |
+| `promo_code` | discount codes with an expiry date |
+| `orders`, `order_line` | orders and the dishes in them (`order_line` is the weak entity) |
+| `payment`, `review` | one payment and at most one review for each order |
 
-In total the schema has 12 primary keys, 13 foreign keys, 6 unique constraints and 19 check constraints, plus default values such as order status `Placed`, delivery fee `2.50` and loyalty points `0`.
+Altogether there are 12 primary keys, 13 foreign keys, 6 unique constraints and 19 check constraints, plus default values like order status `Placed`, delivery fee `2.50` and loyalty points `0`.
 
-## Project files
+## Files
 
 ```
 sql/
-  01_schema.sql            DDL: creates the 12 tables, keys, constraints and default values
+  01_schema.sql            DDL: tables, keys, constraints, default values
   02_seed_data.sql         DML: sample data (22 people, 6 restaurants, 36 dishes, 48 orders, ...)
-  03_dml_operations.sql    DML: INSERT ... SELECT, UPDATE, DELETE and ALTER TABLE examples
-  04_queries.sql           25 SQL queries
+  03_dml_operations.sql    DML: INSERT ... SELECT, UPDATE, DELETE, ALTER TABLE
+  04_queries.sql           the 25 queries
 docs/
   images/erd.png, erd.svg  ER diagram
   relational_model.md      relational model, constraints, normalization, assumptions
-results/                   screenshot of every query result (q01.png - q25.png) and all_results.txt
-report/                    final project report (Word)
-tools/                     helper scripts used to generate the data, diagram, screenshots and report
+results/                   screenshot of each query result (q01.png - q25.png) and all_results.txt
+report/                    the project report (Word)
+tools/                     small scripts that generate the data, diagram, screenshots and report
 ```
 
 ## How to run it
 
-We implemented the database on **Supabase** (PostgreSQL), but the scripts also work on any PostgreSQL 14+ server, for example Railway, Render or a local installation.
+The database is for PostgreSQL 14 or newer, so it works on Supabase, Railway, Render or a local server.
 
-**On Supabase**
+**Supabase**
 
-1. Create a project and open the **SQL Editor**.
-2. Run `sql/01_schema.sql`, then `sql/02_seed_data.sql`, to create and fill the tables.
-3. Run `sql/03_dml_operations.sql` to see the insert, update, delete and alter examples. It runs inside a transaction that ends with `ROLLBACK`, so the data is unchanged afterwards. Replace `ROLLBACK` with `COMMIT` if you want to keep the changes.
-4. Open `sql/04_queries.sql` and run the queries one by one.
+1. Make a project and open the SQL Editor.
+2. Run `sql/01_schema.sql` and then `sql/02_seed_data.sql`.
+3. Run `sql/03_dml_operations.sql` to see insert, update, delete and alter. It ends with `ROLLBACK`, so the data stays the same. Change it to `COMMIT` if you want to keep the changes.
+4. Open `sql/04_queries.sql` and run the queries one at a time.
 
-**On a local PostgreSQL server**
+**Local PostgreSQL**
 
 ```bash
 createdb food_delivery
@@ -89,13 +89,13 @@ psql -d food_delivery -f sql/03_dml_operations.sql
 psql -d food_delivery -f sql/04_queries.sql
 ```
 
-The scripts can be run again at any time because `01_schema.sql` drops the old tables first.
+You can run everything again whenever you want, because `01_schema.sql` drops the old tables first.
 
-**Note on function names.** Our slides use Oracle/MySQL function names, which PostgreSQL does not have, so we used the equivalent ones: `INSTR` -> `POSITION`, `NVL` -> `COALESCE`, `DECODE` -> `CASE` and `MINUS` -> `EXCEPT`. This is also noted at the top of `04_queries.sql`.
+One thing about function names: our slides use Oracle/MySQL names that PostgreSQL does not have, so we used the PostgreSQL ones. `INSTR` is `POSITION`, `NVL` is `COALESCE`, `DECODE` is `CASE` and `MINUS` is `EXCEPT`. It is also written at the top of `04_queries.sql`.
 
-## SQL queries
+## Queries
 
-The queries cover everything the assignment asks for: joins (inner, left, right, full outer, self), subqueries (scalar, correlated, `IN`, `EXISTS`, `> ALL`), `GROUP BY` / `HAVING` / `ORDER BY`, aggregate functions, set operators, and character, numeric, date and general functions. Screenshots of all results are in [results/](results/).
+The queries use joins (inner, left, right, full outer and self join), subqueries (scalar, correlated, `IN`, `EXISTS`, `> ALL`), `GROUP BY`, `HAVING`, `ORDER BY`, aggregate functions, set operators, and character, numeric, date and general functions. The results are in [results/](results/).
 
 | Query | Title | Techniques |
 |---|---|---|
@@ -125,27 +125,23 @@ The queries cover everything the assignment asks for: joins (inner, left, right,
 | Q24 | Customers who ordered but never wrote a review | EXCEPT (MINUS in the course slides) |
 | Q25 | Customer satisfaction and review rate | LEFT JOINs, COALESCE, NULLIF (avoids division by zero), CAST, ROUND, GROUP BY, HAVING |
 
-## Course concepts used
-
-* ER modelling: weak entity, generalization, total participation, cardinality, multivalued, composite and derived attributes
-* ER-to-relational conversion, primary keys, foreign keys, candidate keys, referential integrity, normalization
-* DDL: `CREATE TABLE` with named constraints, `NOT NULL`, `UNIQUE`, `CHECK`, `DEFAULT`, `ALTER TABLE`
-* DML: `INSERT`, `INSERT ... SELECT`, `UPDATE`, `DELETE`, transactions
-* SQL queries: joins, subqueries, grouping, set operations and single-row, general and group functions
-
 ## Report
 
-The full report (introduction and assumptions, ER diagram, DDL, DML, and every query with its result) is in [report/CMPE343_Project_Report.docx](report/CMPE343_Project_Report.docx).
+The report is in [report/CMPE343_Project_Report.docx](report/CMPE343_Project_Report.docx). It has the introduction and assumptions, the ER diagram, the DDL, the DML, and every query with a screenshot of its result.
+
+## Use of AI
+
+We used an AI assistant (Claude) to help us understand the course material and to generate parts of the SQL, the diagram and the first draft of the documentation. The scripts were tested on PostgreSQL 16.
 
 ## Regenerating the generated files
 
-The sample data, diagram, screenshots and report are produced by the scripts in `tools/`:
+The sample data, diagram, screenshots and report come from the scripts in `tools/`:
 
 ```bash
-python3 tools/generate_seed_data.py   # sql/02_seed_data.sql (fixed random seed, so the data is always the same)
+python3 tools/generate_seed_data.py   # sql/02_seed_data.sql (fixed seed, so the data is always the same)
 python3 tools/draw_erd.py             # docs/images/erd.svg
-python3 tools/render_results.py       # results/*.png  (needs psql and node + playwright)
+python3 tools/render_results.py       # results/*.png (needs psql and node + playwright)
 python3 tools/build_report.py         # report/CMPE343_Project_Report.docx (needs python-docx and Pillow)
 ```
 
-Set `PSQL_ARGS="-h <host> -p <port> -U <user> -d <database>"` to point the last two scripts at your own database.
+To use your own database, set `PSQL_ARGS="-h <host> -p <port> -U <user> -d <database>"` before running the last two.

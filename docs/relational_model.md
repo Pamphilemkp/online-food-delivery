@@ -1,6 +1,6 @@
 # Relational Model
 
-Notation follows the CMPE343 lectures: <u>underlined</u> attributes form the primary key (PK), `f.k.` marks a foreign key. The table below each schema lists the keys, constraints and default values that are implemented in [`sql/01_schema.sql`](../sql/01_schema.sql).
+We used the notation from our CMPE343 lectures: <u>underlined</u> attributes are the primary key (PK) and `f.k.` marks a foreign key. The constraints and default values below are the ones in [`sql/01_schema.sql`](../sql/01_schema.sql).
 
 ## 1. Schemas
 
@@ -45,7 +45,7 @@ Primary keys: `person.person_id`, `(person_phone.person_id, phone_number)`, `cus
 | `payment` | payment_id | order_id → orders | order_id | amount; `amount >= 0`; method in (Cash, Credit Card, Online Wallet); status in (Paid, Pending, Refunded) | method = 'Cash'; status = 'Pending'; payment_datetime = current timestamp |
 | `review` | review_id | order_id → orders (CASCADE) | order_id | rating; `rating BETWEEN 1 AND 5` | review_date = current date |
 
-## 3. How the ER diagram was converted (CMPE343 "Reduction to Relation Schemas")
+## 3. How we converted the ER diagram ("Reduction to Relation Schemas" from the lectures)
 
 | ER concept in the diagram | Rule applied | Result |
 |---|---|---|
@@ -61,19 +61,19 @@ Primary keys: `person.person_id`, `(person_phone.person_id, phone_number)`, `cus
 
 ## 4. Normalization
 
-* **First normal form** – every column holds one atomic value. The multivalued attribute (phone numbers) lives in its own table and the composite address is split into columns.
-* **Second normal form** – in the tables with a composite key (`person_phone`, `order_line`) every non-key column depends on the whole key: `quantity`, `unit_price` and `item_id` describe one particular line of one particular order.
-* **Third normal form** – there are no transitive dependencies. Category names live in `category`, restaurant details in `restaurant`, and customer details in `person`/`customer`, so nothing is repeated that could be looked up through a foreign key. The slide's warning about redundant attributes (`dept_name` repeated in `student`) is therefore respected.
+* **1NF**: every column has one value. The phone numbers (multivalued) are in their own table and the address is split into columns.
+* **2NF**: in the tables with a composite key (`person_phone`, `order_line`) every other column depends on the whole key. For example `quantity`, `unit_price` and `item_id` describe one line of one order.
+* **3NF**: no column depends on another non-key column. Category names are in `category`, restaurant data is in `restaurant`, and customer data is in `person` and `customer`, so nothing is repeated that we could get with a foreign key. This follows the slide about redundant attributes (the `dept_name` in `student` example).
 
-Two deliberate, **controlled** copies of information exist for business reasons:
+We kept two copies of data on purpose:
 
-1. `order_line.unit_price` keeps the price **at the time of purchase**, so later menu price changes do not rewrite history.
-2. `payment.amount` records the amount actually charged. Query Q17 checks it against the amount calculated from the order lines and the promo discount (all payments match).
+1. `order_line.unit_price` is the price when the customer ordered, so later price changes do not change old orders.
+2. `payment.amount` is the amount that was really charged. Query Q17 compares it with the total calculated from the order lines and the promo discount, and all payments match.
 
 ## 5. Assumptions
 
-* A person is either a customer or a courier, never both (total, disjoint ISA). The disjointness is a business rule applied by the application; the database enforces the key structure.
-* An order contains dishes of one restaurant only; the application is responsible for this rule.
-* An order is placed by exactly one customer, for exactly one restaurant, and has at most one courier, one promo code, one payment and one review.
-* Orders without a courier (`courier_id IS NULL`) are not yet dispatched or were cancelled.
+* A person is a customer or a courier, never both (total, disjoint ISA). The database does not check this, it is a rule for the application.
+* All dishes in an order come from the restaurant of that order. This is also a rule for the application.
+* An order has exactly one customer and one restaurant, and at most one courier, promo code, payment and review.
+* If `courier_id` is empty, the order is not assigned yet or it was cancelled.
 * Customers and couriers share the person data (name, e-mail, birth date, phone numbers).

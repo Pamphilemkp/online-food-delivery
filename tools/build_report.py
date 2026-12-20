@@ -143,39 +143,24 @@ table([["Member name", "Student no.", "Contribution"],
 
 # ------------------------------------------------------------------ introduction
 doc.add_heading("1. Introduction", 1)
-para("This project designs and implements the database of an online food delivery platform, comparable to the services that "
-     "let customers order meals from local restaurants and have them brought to their door by a courier. The database stores "
-     "the people who use the platform (customers and couriers), the restaurants and their menus, the orders with their "
-     "individual lines, the payments, promotion codes and customer reviews. The goal is to give management reliable "
-     "statistics: sales per restaurant, delivery speed per courier, popular dishes, payment habits and customer satisfaction.")
-para("The design follows the methods taught in CMPE343: an entity relationship diagram in Chen notation (entities, weak "
-     "entity, ISA generalization, multivalued, composite and derived attributes, cardinalities and total participation), a "
-     "conversion to relational schemas with primary and foreign keys, DDL with named constraints and default values, DML "
-     "(INSERT, UPDATE, DELETE, ALTER TABLE) and 25 SQL queries with joins, subqueries, grouping, set operations and "
-     "character, numeric, date and general functions. The system is implemented in PostgreSQL, which is available on cloud "
-     "platforms such as Supabase, Railway and Render.")
+para("We designed the database for an online food delivery platform, like the apps where you pick a restaurant, order a meal and a courier brings it to your door. The database keeps the people (customers and couriers), the restaurants and their menus, the orders and what is inside them, the payments, the promo codes and the customer reviews. The idea is that a manager can ask questions such as which restaurant sells the most, how fast each courier is, and which dishes nobody orders.")
+para("We used the methods from our CMPE343 lectures. First we drew an ER diagram in Chen notation (with ISA, a weak entity, and multivalued, composite and derived attributes). Then we converted it into tables with primary and foreign keys, wrote the DDL with constraints and default values, and added sample data with INSERT, UPDATE and DELETE. At the end we wrote 25 queries that use joins, subqueries, grouping, set operators and different functions. We used PostgreSQL because it works on Supabase, Railway and Render.")
 doc.add_heading("Assumptions", 2)
 for a in [
-    "A person is either a customer or a courier (total, disjoint ISA). Both share name, e-mail, birth date and phone numbers.",
-    "A person may have several phone numbers (multivalued attribute) and one address (composite attribute: street, city, postal code).",
-    "An order is placed by one customer at one restaurant and contains one or more order lines; an order line refers to one menu item. "
-    "All dishes of an order come from the restaurant of that order.",
-    "An order has at most one courier (empty until dispatched), at most one promo code, at most one payment and at most one review.",
-    "The order total is a derived value: the sum of quantity x unit price, minus the promo discount, plus the delivery fee. It is "
-    "calculated in queries and not stored; the payment table records the amount charged.",
-    "Order line prices are copied at ordering time (unit_price) so later menu price changes do not change past orders.",
-    "Sample data covers September to December 2026 and is fictitious.",
+    "A person is either a customer or a courier, never both. They share the same basic data (name, e-mail, birth date, phone numbers).",
+    "A person can have several phone numbers, but only one address (street, city, postal code).",
+    "An order is made by one customer at one restaurant, has at least one order line, and every line is one menu item. We assume all dishes in an order come from that restaurant.",
+    "An order has at most one courier (empty until someone is assigned), one promo code, one payment and one review.",
+    "The order total is not stored. We calculate it as the sum of quantity x unit price, minus the promo discount, plus the delivery fee. The payment table keeps the amount that was actually charged.",
+    "The unit price is copied into the order line, so changing a menu price later does not change old orders.",
+    "All data is made up and covers September to December 2026.",
 ]:
     bullet(a)
 
 # ------------------------------------------------------------------ database: ERD
 doc.add_heading("2. Database", 1)
 doc.add_heading("2.1 Entity relationship diagram", 2)
-para("The ER diagram uses the notation of the lectures (Slide 2): rectangles are entities, a double rectangle is the weak "
-     "entity, diamonds are relationships (double diamond for the identifying relationship), ovals are attributes (underlined = "
-     "primary key, double oval = multivalued, dashed oval = derived), a double line is total participation and a triangle is "
-     "ISA. Cardinalities are written as 1 and M next to the entities. The diagram is shown in full on the next page and "
-     "in two enlarged halves for readability. The image file is docs/images/erd.png in the repository.")
+para("The ER diagram follows the notation from our lectures (Slide 2). Rectangles are entities, the double rectangle is the weak entity, diamonds are relationships (double diamond for the identifying one), and ovals are attributes (underlined = primary key, double oval = multivalued, dashed oval = derived). A double line means total participation and the triangle is ISA. The cardinalities are written as 1 and M next to the entities. The whole diagram is on the next page, followed by two bigger halves so it is easier to read. The image is also in the repository as docs/images/erd.png.")
 
 erd = "docs/images/erd.png"
 w, h = Image.open(erd).size
@@ -211,14 +196,11 @@ table([["Relationship", "Entities", "Cardinality", "Participation"],
        ["paid_by", "orders 1 - 1 payment", "one to one", "payment: total"],
        ["reviewed_in", "orders 1 - 1 review", "one to one", "review: total"]],
       widths=[3.2, 5.6, 3.2, 5.0], font=8.5)
-para("Special attributes: phone_number is multivalued (stored in table person_phone); address is composite "
-     "(flattened into columns); age, total_amount and line_total are derived and therefore not stored; line_no is the "
-     "discriminator of the weak entity order_line.")
+para("Some special attributes: phone_number is multivalued, so it has its own table (person_phone). The address is composite, so we split it into columns. The age, total_amount and line_total are derived, so we do not store them. line_no is the discriminator of the weak entity order_line.")
 
 # ------------------------------------------------------------- relational model
 doc.add_heading("2.2 Relational model", 2)
-para("The ER diagram was converted with the reduction rules taught in the course. Underlined attributes are primary keys and "
-     "f.k. marks foreign keys. The full table of constraints and default values is in docs/relational_model.md and in the DDL below.")
+para("We converted the ER diagram with the reduction rules from the course. Underlined attributes are primary keys and f.k. means foreign key. The constraints and default values for every table are in docs/relational_model.md and in the DDL below.")
 schemas = [
     ("person", "person_id, first_name, last_name, email, date_of_birth, registered_date", ""),
     ("person_phone", "person_id, phone_number, phone_type", "f.k. person_id -> person"),
@@ -259,22 +241,16 @@ for name, cols, fk in schemas:
         rr.font.size = Pt(9.5)
 
 doc.add_heading("Normalization", 3)
-para("All tables are in third normal form: columns are atomic (the multivalued phone number and the composite address are "
-     "resolved), every non-key attribute depends on the whole key (order_line: quantity, unit_price and item_id describe one "
-     "line of one order) and there are no transitive dependencies (category and restaurant details are looked up through "
-     "foreign keys instead of being repeated). Two controlled copies exist on purpose: order_line.unit_price (price at "
-     "purchase time) and payment.amount (amount actually charged); query Q17 verifies that every payment equals the calculated order total.")
+para("All tables are in third normal form. Every column holds one value (we moved the phone numbers to their own table and split the address), every non-key column depends on the whole key (for example quantity and unit_price describe one line of one order), and nothing depends on another non-key column (category and restaurant details are reached through foreign keys). We kept two copies on purpose: unit_price in order_line (the price when the customer ordered) and amount in payment (what was really charged). Query Q17 checks that every payment is equal to the calculated order total.")
 
 # ---------------------------------------------------------------- DDL
 doc.add_heading("2.3 Data Definition Language (DDL)", 2)
-para("The complete script is sql/01_schema.sql. It creates the 12 tables with primary keys, foreign keys (with ON DELETE "
-     "rules), unique constraints, NOT NULL, CHECK constraints and default values. It is shown in full below.")
+para("The script is sql/01_schema.sql. It creates the 12 tables with primary keys, foreign keys (with ON DELETE rules), unique constraints, NOT NULL, CHECK constraints and default values. The full script is below.")
 code(open("sql/01_schema.sql").read(), 7)
 
 # ---------------------------------------------------------------- DML
 doc.add_heading("2.4 Data Manipulation Language (DML)", 2)
-para("sql/02_seed_data.sql inserts the sample data (INSERT statements). The first statements are shown below; the "
-     "complete script is in the repository.")
+para("sql/02_seed_data.sql fills the tables with sample data using INSERT statements. Here are the first statements, the full script is in the repository.")
 seed = open("sql/02_seed_data.sql").read()
 sample = re.search(r"-- PERSON \(supertype\).*?;\n", seed, re.S).group(0).split("\n")
 code("\n".join(sample[:5]) + "\n    ...", 7.5)
@@ -296,10 +272,7 @@ for t in tables:
     table([[("NULL" if v == "" else v[:38]) for v in r] for r in rows], font=7 if len(rows[0]) > 7 else 8)
 
 doc.add_heading("Update, delete and alter statements", 3)
-para("sql/03_dml_operations.sql demonstrates INSERT (including INSERT ... SELECT), UPDATE, DELETE with the effect of "
-     "ON DELETE CASCADE / SET NULL, rejected statements (foreign key and CHECK violation) and ALTER TABLE. It runs in one "
-     "transaction that is rolled back at the end, so the sample data stays unchanged for the queries. Its output "
-     "is given below.")
+para("sql/03_dml_operations.sql shows INSERT (also INSERT ... SELECT), UPDATE, DELETE (with ON DELETE CASCADE and SET NULL), two statements that the database rejects (foreign key and CHECK) and ALTER TABLE. It runs inside one transaction that ends with ROLLBACK, so the sample data is the same afterwards and the queries still work. The script and its output are below.")
 code(open("sql/03_dml_operations.sql").read(), 7)
 out = subprocess.run(PSQL + ["-f", "sql/03_dml_operations.sql"], capture_output=True, text=True).stdout
 para("Output of the script", bold=True)
@@ -307,9 +280,7 @@ code(out, 7)
 
 # ---------------------------------------------------------------- queries
 doc.add_heading("3. Queries", 1)
-para("The 25 queries below are in sql/04_queries.sql. Each one shows the management question, the techniques used, the SQL "
-     "statement and a screenshot of its result. The course functions that have a different name in PostgreSQL are INSTR -> "
-     "POSITION, NVL -> COALESCE, DECODE -> CASE and MINUS -> EXCEPT.")
+para("The 25 queries are in sql/04_queries.sql. For each query we show the question, the techniques it uses, the SQL and a screenshot of the result. Some functions from the slides have a different name in PostgreSQL: INSTR is POSITION, NVL is COALESCE, DECODE is CASE and MINUS is EXCEPT.")
 blocks = re.split(r"\n-- -{60,}\n-- (Q\d+) ", open("sql/04_queries.sql").read())
 for i in range(1, len(blocks), 2):
     code_id, body = blocks[i], blocks[i + 1]
@@ -335,11 +306,7 @@ for i in range(1, len(blocks), 2):
 
 # ---------------------------------------------------------------- conclusion
 doc.add_heading("4. Conclusion", 1)
-para("The database meets the project requirements: 12 related tables (more than the required 6) with primary keys, foreign "
-     "keys, constraints and default values, an ER diagram using the course notation including ISA, a weak entity, "
-     "a multivalued, a composite and derived attributes, complete DDL and DML, and 25 verified queries that use joins, "
-     "subqueries, grouping, set operators and character, numeric, date and advanced functions. All scripts run in order "
-     "(01 schema, 02 data, 03 DML demonstration, 04 queries) on PostgreSQL without errors.")
+para("The database has 12 related tables (the project asked for at least 6) with primary keys, foreign keys, constraints and default values. The ER diagram uses the notation from the lectures, including ISA, a weak entity, and multivalued, composite and derived attributes. We wrote the DDL, the DML and 25 queries that use joins, subqueries, grouping, set operators and character, numeric, date and general functions. The four scripts (01 schema, 02 data, 03 DML, 04 queries) run in this order on PostgreSQL without errors.")
 doc.add_heading("Repository structure", 3)
 code("""sql/01_schema.sql           DDL: 12 tables and constraints
 sql/02_seed_data.sql        DML: sample data (INSERT)
@@ -351,10 +318,7 @@ results/                    screenshots of every query result
 tools/                      scripts that generate the data, diagram, screenshots and this report""", 8.5)
 
 doc.add_heading("Declaration of tools used", 3)
-para("An AI assistant (Claude, by Anthropic) was used to help draft the SQL scripts, the diagram generator and the report "
-     "text. The team reviewed the design against the CMPE343 lecture material and executed all scripts against a PostgreSQL "
-     "database to verify the results. [Adjust or remove this declaration according to the course's AI-use policy.]",
-     italic=True)
+para("We used an AI assistant (Claude, by Anthropic) to help us understand the course material and to generate parts of the SQL scripts, the diagram and the first draft of this report. The scripts were tested on a PostgreSQL 16 database.", italic=True)
 
 os.makedirs("report", exist_ok=True)
 doc.save("report/CMPE343_Project_Report.docx")
