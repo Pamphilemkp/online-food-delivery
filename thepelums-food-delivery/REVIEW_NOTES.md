@@ -1,30 +1,30 @@
-# Review of the original repository (not for the GitHub repo)
+# Notes for the two of us (do not commit this file)
 
-What the repo had: one file, `food-delivery.sql` (a phpMyAdmin export, MariaDB, 6 tables, 4 orders). No queries, no report, no ER diagram, no README.
+## What was changed compared with the first version
 
-## Problems in the original export
+* The database is still **his design: 6 tables and the original data**, so all of his screenshots stay valid.
+* `01_schema.sql`: normal CREATE TABLE statements with named constraints, CHECKs (status, vehicle, category, price, quantity, rating), UNIQUE keys, NOT NULL for status. `ON DELETE CASCADE` on orders was replaced by RESTRICT so deleting a customer or a restaurant cannot erase the order history.
+* `03_dml_examples.sql` and queries Q16-Q20 are new. The spec asks for date functions, a set operation and character functions; the first 15 queries had no date function.
+* New: ER diagram, relational model, README, report.
 
-1. **Only the bare minimum of tables (6).** The project needs at least 6, so there is no margin. Added `payments` and `reviews` (8 tables).
-2. **Almost no constraints.** There were no CHECKs. `status` was free text and could even be NULL, `vehicle`/`category` could be anything, price/quantity/rating could be negative. Added CHECKs, NOT NULL for status, UNIQUE keys.
-3. **`ON DELETE CASCADE` on orders.** Deleting a customer or a restaurant silently deleted their whole order history (and deleting a menu item deleted its sales). Changed to RESTRICT, so the database refuses to do it. Kept CASCADE for order_details of a deleted order and SET NULL for the courier.
-4. **Too little data.** 4 orders, 7 order lines. Most queries (averages, HAVING, set operations, outer joins) would show nothing useful. Now 28 orders, 25 payments, 13 reviews. His original rows are still the first rows of each table.
-5. **Auto-generated phpMyAdmin layout.** Keys are added at the bottom with `ALTER TABLE`, constraint names are `orders_ibfk_1`. Rewritten as normal `CREATE TABLE` statements with named constraints (this is the style from Slide 4).
-6. **`restaurants.rating` is a stored value that should come from the reviews.** We kept the column (it was his), but Q22 compares it with the real average. In the report explain it as redundancy that we noticed.
-7. **Everything depends on a local phpMyAdmin/XAMPP.** The project description asks for a cloud database (Railway, Render, Supabase). MySQL/MariaDB works on **Railway** (MySQL). **Supabase is PostgreSQL**, so these scripts will NOT run there without changes. Decide which platform you use and say the same thing in the README and in the report.
+## Two queries were wrong and are corrected (retake nothing, screenshots are already replaced)
 
-## What is still missing (please do these yourselves)
+* **Q6 (total spending):** the delivery fee was added once for every dish line, so an order with two dishes counted the fee twice. John Smith showed 425.00, the real total is 410.00 (this agrees with Q13).
+* **Q15 (best selling item per restaurant):** it only returned Sweet Tooth, it should return one item for every restaurant. The old version also uses a column of the outer query inside a derived table, which MySQL 8 does not accept. The new version uses `>= ALL`.
 
-1. **ER diagram** (the project requires it). Use the notation from the lectures. For this schema: customer, courier, restaurant, menu_item, order, payment, review as entities; `order_details` as the relationship between order and menu_item with quantity and unit_price (or as a weak entity); mark 1/M and total participation. Weak entity / ISA are optional here, they are not forced by this domain.
-2. **Relational model** (tables with PK underlined and f.k.), copy it from `sql/01_schema.sql`.
-3. **Screenshots of every query result** (the report needs readable screenshots). `results/all_results.txt` has the text, but take screenshots from phpMyAdmin or MySQL Workbench.
-4. **The report**: members and contributions, introduction and assumptions, ER diagram, DDL, DML, and the queries with screenshots.
-5. **Deploy to the cloud database and invite your lecturer/teammate as collaborator** (the project asks for one account with all members invited), then take screenshots from there.
-6. **Check the names in the README table** match what each of you really did, and keep the AI-use statement truthful.
+If you want to keep the old queries, put them back, but then retake the screenshots and say in the report that they are first versions.
 
-## Ideas to improve further
+## Check before handing in
 
-* Split `customers.name` into `first_name` and `last_name` (the lectures put atomic values in columns) and the address into street and city.
-* Add a `categories` table instead of the text column in `menu_items`.
-* Add a `promo_codes` table and a column `promo_code` in `orders`.
-* Add `INDEX`es on the foreign keys (MySQL creates them automatically for FKs, so this is optional).
-* Add a view, for example `order_totals`, that calculates the total of every order (some courses ask for views).
+1. **Screenshots:** q06, q15 and q16-q20 are generated (they look a bit different from the phpMyAdmin ones). Retake them in phpMyAdmin if you want all of them to look the same.
+2. **Database platform:** this design is MySQL/MariaDB. It does not run on Supabase (that is PostgreSQL). Use phpMyAdmin or Railway MySQL and say the same everywhere. Also make sure your project account on the cloud platform has both members as collaborators (the project description asks for it).
+3. **Names and contributions:** the table says Pamphile did the ER diagram and relational model, Hephzibah the DDL and database setup. Change it if it is not what happened.
+4. **AI-use statement:** it is in the README and at the end of the report. Keep it true and follow the course rule.
+5. **Report:** open the Word file once, read it, and make sure you can explain every part (why order_details is a table, what ON DELETE RESTRICT does, how Q15 works).
+6. The old report from your friend only had an introduction (copied from the first draft, it talked about weak entities, payments and 25 queries which this design does not have) and the queries. Those parts are replaced.
+
+## Ideas if you have time
+
+* Split `customers.name` into first and last name.
+* Add a `reviews` table or remove the stored `rating` column (it should come from reviews).
+* Add a `payments` table.

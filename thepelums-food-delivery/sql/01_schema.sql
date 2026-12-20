@@ -1,6 +1,6 @@
 -- ============================================================
 -- Online Food Delivery - CMPE343 term project
--- 01_schema.sql : creates the database and all tables (DDL)
+-- 01_schema.sql : creates the database and the 6 tables (DDL)
 -- Tested on MariaDB 10.4+ / MySQL 8 (phpMyAdmin, Railway)
 -- ============================================================
 
@@ -53,12 +53,12 @@ CREATE TABLE restaurants (
 -- menu_items
 -- ------------------------------------------------------------
 CREATE TABLE menu_items (
-    item_id        INT            NOT NULL AUTO_INCREMENT,
-    restaurant_id  INT            NOT NULL,
-    item_name      VARCHAR(60)    NOT NULL,
-    category       VARCHAR(30)    DEFAULT NULL,
-    price          DECIMAL(8,2)   NOT NULL,
-    is_available   TINYINT(1)     DEFAULT 1,
+    item_id        INT           NOT NULL AUTO_INCREMENT,
+    restaurant_id  INT           NOT NULL,
+    item_name      VARCHAR(60)   NOT NULL,
+    category       VARCHAR(30)   DEFAULT NULL,
+    price          DECIMAL(8,2)  NOT NULL,
+    is_available   TINYINT(1)    DEFAULT 1,
     CONSTRAINT pk_menu_items PRIMARY KEY (item_id),
     CONSTRAINT fk_menu_items_restaurant FOREIGN KEY (restaurant_id)
         REFERENCES restaurants (restaurant_id) ON DELETE CASCADE,
@@ -69,18 +69,18 @@ CREATE TABLE menu_items (
 
 -- ------------------------------------------------------------
 -- orders
--- Customers and restaurants cannot be deleted while they still have
--- orders (RESTRICT), so the order history is not lost.
+-- A customer or restaurant that still has orders cannot be deleted
+-- (RESTRICT), so the order history is not lost.
 -- ------------------------------------------------------------
 CREATE TABLE orders (
-    order_id        INT            NOT NULL AUTO_INCREMENT,
-    customer_id     INT            NOT NULL,
-    restaurant_id   INT            NOT NULL,
-    courier_id      INT            DEFAULT NULL,
-    order_date      DATETIME       NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    delivered_date  DATETIME       DEFAULT NULL,
-    delivery_fee    DECIMAL(6,2)   NOT NULL DEFAULT 15.00,
-    status          VARCHAR(15)    NOT NULL DEFAULT 'pending',
+    order_id        INT           NOT NULL AUTO_INCREMENT,
+    customer_id     INT           NOT NULL,
+    restaurant_id   INT           NOT NULL,
+    courier_id      INT           DEFAULT NULL,
+    order_date      DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    delivered_date  DATETIME      DEFAULT NULL,
+    delivery_fee    DECIMAL(6,2)  NOT NULL DEFAULT 15.00,
+    status          VARCHAR(15)   NOT NULL DEFAULT 'pending',
     CONSTRAINT pk_orders PRIMARY KEY (order_id),
     CONSTRAINT fk_orders_customer FOREIGN KEY (customer_id)
         REFERENCES customers (customer_id) ON DELETE RESTRICT,
@@ -94,7 +94,8 @@ CREATE TABLE orders (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 -- ------------------------------------------------------------
--- order_details  (one row for every dish inside an order)
+-- order_details  (one row for every dish in an order)
+-- unit_price is the price at the time of the order.
 -- ------------------------------------------------------------
 CREATE TABLE order_details (
     detail_id   INT           NOT NULL AUTO_INCREMENT,
@@ -110,37 +111,4 @@ CREATE TABLE order_details (
     CONSTRAINT uq_order_details UNIQUE (order_id, item_id),
     CONSTRAINT ck_order_details_qty CHECK (quantity > 0),
     CONSTRAINT ck_order_details_price CHECK (unit_price > 0)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
-
--- ------------------------------------------------------------
--- payments  (new: one payment for every paid order)
--- ------------------------------------------------------------
-CREATE TABLE payments (
-    payment_id  INT            NOT NULL AUTO_INCREMENT,
-    order_id    INT            NOT NULL,
-    amount      DECIMAL(10,2)  NOT NULL,
-    method      VARCHAR(10)    NOT NULL DEFAULT 'cash',
-    paid_at     DATETIME       NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    CONSTRAINT pk_payments PRIMARY KEY (payment_id),
-    CONSTRAINT uq_payments_order UNIQUE (order_id),
-    CONSTRAINT fk_payments_order FOREIGN KEY (order_id)
-        REFERENCES orders (order_id) ON DELETE CASCADE,
-    CONSTRAINT ck_payments_amount CHECK (amount >= 0),
-    CONSTRAINT ck_payments_method CHECK (method IN ('cash', 'card', 'online'))
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
-
--- ------------------------------------------------------------
--- reviews  (new: a customer can rate a delivered order once)
--- ------------------------------------------------------------
-CREATE TABLE reviews (
-    review_id    INT           NOT NULL AUTO_INCREMENT,
-    order_id     INT           NOT NULL,
-    rating       TINYINT       NOT NULL,
-    comment      VARCHAR(200)  DEFAULT NULL,
-    review_date  DATE          NOT NULL DEFAULT (CURRENT_DATE),
-    CONSTRAINT pk_reviews PRIMARY KEY (review_id),
-    CONSTRAINT uq_reviews_order UNIQUE (order_id),
-    CONSTRAINT fk_reviews_order FOREIGN KEY (order_id)
-        REFERENCES orders (order_id) ON DELETE CASCADE,
-    CONSTRAINT ck_reviews_rating CHECK (rating BETWEEN 1 AND 5)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
