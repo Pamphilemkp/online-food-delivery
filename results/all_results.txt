@@ -1,0 +1,380 @@
+==== Q1 - Customer directory
+Give the marketing team a readable customer list.
+
+ person_id |   full_name   | email_domain | email_length |   city    | loyalty_points | age 
+-----------+---------------+--------------+--------------+-----------+----------------+-----
+        12 | Merve AKSOY   | example.com  |           23 | Nicosia   | 00275          |  30
+         5 | Zeynep ARSLAN | example.com  |           25 | Famagusta | 00310          |  27
+         7 | Selin AYDIN   | example.com  |           23 | Nicosia   | 00095          |  24
+        14 | Irem BULUT    | example.com  |           22 | Guzelyurt | 00180          |  33
+         6 | Burak CELIK   | example.com  |           23 | Famagusta | 00000          |  36
+         2 | Mehmet DEMIR  | example.com  |           24 | Kyrenia   | 00150          |  31
+        10 | Gamze ERDOGAN | example.com  |           25 | Kyrenia   | 00035          |  24
+        15 | Tolga EREN    | example.com  |           22 | Nicosia   | 00000          |  35
+        16 | Pelin GUNES   | example.com  |           23 | Famagusta | 00000          |  26
+         3 | Elif KAYA     | example.com  |           21 | Nicosia   | 00780          |  26
+        11 | Oguz KURT     | example.com  |           21 | Famagusta | 00120          |  38
+         4 | Can OZTURK    | example.com  |           22 | Kyrenia   | 00060          |  34
+         9 | Deniz POLAT   | example.com  |           23 | Nicosia   | 00210          |  32
+         8 | Emre SAHIN    | example.com  |           22 | Kyrenia   | 00540          |  29
+        13 | Kaan TAS      | example.com  |           20 | Kyrenia   | 00020          |  23
+         1 | Ayse YILMAZ   | example.com  |           23 | Nicosia   | 00420          |  28
+(16 rows)
+
+
+
+==== Q2 - The ten most recent delivered orders with all participants
+Which customer, restaurant and courier handled each order?
+
+ order_id |    ordered_at     |   customer    |   restaurant    |    courier    |  status   
+----------+-------------------+---------------+-----------------+---------------+-----------
+       44 | 08-Dec-2026 12:37 | Gamze Erdogan | Burger Barn     | Sinan Karaca  | Delivered
+       45 | 08-Dec-2026 12:06 | Ayse Yilmaz   | Burger Barn     | Murat Yildiz  | Delivered
+       43 | 06-Dec-2026 14:33 | Mehmet Demir  | Anatolian Grill | Hasan Koc     | Delivered
+       42 | 30-Nov-2026 11:36 | Mehmet Demir  | Sweet Corner    | Hasan Koc     | Delivered
+       41 | 28-Nov-2026 14:06 | Gamze Erdogan | Burger Barn     | Ali Cetin     | Delivered
+       39 | 27-Nov-2026 20:10 | Emre Sahin    | Pizza Napoli    | Fatma Ozdemir | Delivered
+       40 | 27-Nov-2026 11:04 | Emre Sahin    | Anatolian Grill | Fatma Ozdemir | Delivered
+       37 | 23-Nov-2026 11:29 | Ayse Yilmaz   | Burger Barn     | Ali Cetin     | Delivered
+       36 | 22-Nov-2026 12:54 | Mehmet Demir  | Sakura Sushi    | Fatma Ozdemir | Delivered
+       35 | 14-Nov-2026 19:14 | Mehmet Demir  | Anatolian Grill | Fatma Ozdemir | Delivered
+(10 rows)
+
+
+
+==== Q3 - Revenue per restaurant
+Which restaurants generate the most food sales?
+
+   restaurant    | cuisine_type | orders | food_sales | avg_order_value 
+-----------------+--------------+--------+------------+-----------------
+ Anatolian Grill | Turkish      |      9 |     269.50 |           29.94
+ Green Bowl      | Healthy      |      9 |     235.40 |           26.16
+ Sweet Corner    | Dessert      |      8 |     126.80 |           15.85
+ Sakura Sushi    | Japanese     |      7 |     121.20 |           17.31
+ Burger Barn     | American     |      7 |     114.50 |           16.36
+ Pizza Napoli    | Italian      |      5 |      93.50 |           18.70
+(6 rows)
+
+
+
+==== Q4 - Best-rated restaurants
+Which restaurants have an average rating of at least 4 based on at least 3 reviews?
+
+   restaurant    | reviews | avg_rating | lowest | highest 
+-----------------+---------+------------+--------+---------
+ Sakura Sushi    |       5 |       4.20 |      3 |       5
+ Anatolian Grill |       7 |       4.00 |      3 |       5
+ Burger Barn     |       4 |       4.00 |      3 |       5
+(3 rows)
+
+
+
+==== Q5 - Customers who have never ordered
+Whom should we target with a first-order promotion?
+
+ person_id |  customer   |   city    | registered_date |  last_order   
+-----------+-------------+-----------+-----------------+---------------
+        13 | Kaan Tas    | Kyrenia   | 2026-07-19      | never ordered
+        15 | Tolga Eren  | Nicosia   | 2026-10-11      | never ordered
+        16 | Pelin Gunes | Famagusta | 2026-11-02      | never ordered
+(3 rows)
+
+
+
+==== Q6 - Menu items that were never ordered
+Which dishes should be promoted or removed from menus?
+
+ item_id | item_name  |  restaurant  | category_name | price | is_available 
+---------+------------+--------------+---------------+-------+--------------
+      10 | Lasagna    | Pizza Napoli | Main Course   | 10.00 | t
+       8 | Margherita | Pizza Napoli | Pizza         |  8.50 | t
+(2 rows)
+
+
+
+==== Q7 - Promo-code usage including unused codes and orders without a code
+How effective is each promotion?
+
+      promo      | discount_percent | expiry_date | orders 
+-----------------+------------------+-------------+--------
+ (no promo code) |                  |             |     37
+ WINTER15        |            15.00 | 2026-12-31  |      4
+ WELCOME10       |            10.00 | 2027-06-30  |      3
+ WEEKEND5        |             5.00 | 2027-03-31  |      3
+ SUMMER20        |            20.00 | 2026-09-30  |      1
+(5 rows)
+
+
+
+==== Q8 - Premium menu items
+Which items cost more than the platform-wide average price?
+
+       item_name       |   restaurant    | price | platform_avg_price 
+-----------------------+-----------------+-------+--------------------
+ Salmon Nigiri Set     | Sakura Sushi    | 12.50 |               5.68
+ Adana Kebab           | Anatolian Grill | 11.00 |               5.68
+ Double Cheese Burger  | Burger Barn     | 10.50 |               5.68
+ Pepperoni             | Pizza Napoli    | 10.50 |               5.68
+ Chicken Teriyaki      | Sakura Sushi    | 10.00 |               5.68
+ Lasagna               | Pizza Napoli    | 10.00 |               5.68
+ Chicken Shish         | Anatolian Grill |  9.50 |               5.68
+ California Roll       | Sakura Sushi    |  9.00 |               5.68
+ Quinoa Bowl           | Green Bowl      |  9.00 |               5.68
+ Margherita            | Pizza Napoli    |  8.50 |               5.68
+ Classic Burger        | Burger Barn     |  8.00 |               5.68
+ Chicken Wrap          | Burger Barn     |  7.50 |               5.68
+ Grilled Halloumi Wrap | Green Bowl      |  7.50 |               5.68
+ Kunefe                | Sweet Corner    |  6.00 |               5.68
+(14 rows)
+
+
+
+==== Q9 - Items above their own restaurant's average price
+Which dishes are the expensive ones within each menu?
+
+   restaurant    |       item_name       | price | restaurant_avg 
+-----------------+-----------------------+-------+----------------
+ Anatolian Grill | Adana Kebab           | 11.00 |           5.42
+ Anatolian Grill | Chicken Shish         |  9.50 |           5.42
+ Burger Barn     | Double Cheese Burger  | 10.50 |           5.67
+ Burger Barn     | Classic Burger        |  8.00 |           5.67
+ Burger Barn     | Chicken Wrap          |  7.50 |           5.67
+ Green Bowl      | Quinoa Bowl           |  9.00 |           5.43
+ Green Bowl      | Grilled Halloumi Wrap |  7.50 |           5.43
+ Green Bowl      | Greek Salad           |  5.50 |           5.43
+ Pizza Napoli    | Pepperoni             | 10.50 |           6.47
+ Pizza Napoli    | Lasagna               | 10.00 |           6.47
+ Pizza Napoli    | Margherita            |  8.50 |           6.47
+ Sakura Sushi    | Salmon Nigiri Set     | 12.50 |           6.70
+ Sakura Sushi    | Chicken Teriyaki      | 10.00 |           6.70
+ Sakura Sushi    | California Roll       |  9.00 |           6.70
+ Sweet Corner    | Kunefe                |  6.00 |           4.40
+ Sweet Corner    | Baklava               |  5.50 |           4.40
+ Sweet Corner    | Cheesecake Slice      |  4.90 |           4.40
+ Sweet Corner    | Chocolate Brownie     |  4.50 |           4.40
+(18 rows)
+
+
+
+==== Q10 - Customers who ordered Turkish food
+Who are the customers of our Turkish restaurants?
+
+ person_id | first_name | last_name | address_city 
+-----------+------------+-----------+--------------
+         7 | Selin      | Aydin     | Nicosia
+         2 | Mehmet     | Demir     | Kyrenia
+        10 | Gamze      | Erdogan   | Kyrenia
+        11 | Oguz       | Kurt      | Famagusta
+         4 | Can        | Ozturk    | Kyrenia
+         8 | Emre       | Sahin     | Kyrenia
+(6 rows)
+
+
+
+==== Q11 - Restaurants with at least one poor review
+Which restaurants received a rating of 2 or lower?
+
+ restaurant_id |     name     |  city   
+---------------+--------------+---------
+             5 | Green Bowl   | Kyrenia
+             2 | Pizza Napoli | Kyrenia
+             6 | Sweet Corner | Nicosia
+(3 rows)
+
+
+
+==== Q12 - Restaurants with no cancelled orders
+Which restaurants have a clean fulfilment record?
+
+ restaurant_id |      name       | cuisine_type 
+---------------+-----------------+--------------
+             1 | Anatolian Grill | Turkish
+             5 | Green Bowl      | Healthy
+             2 | Pizza Napoli    | Italian
+(3 rows)
+
+
+
+==== Q13 - Couriers paid more than every bicycle courier
+Which couriers have a higher hourly rate than ALL bicycle couriers?
+
+    courier    | vehicle_type | hourly_rate 
+---------------+--------------+-------------
+ Fatma Ozdemir | Car          |       10.25
+ Hasan Koc     | Motorbike    |        9.50
+ Berk Tuna     | Motorbike    |        9.00
+ Murat Yildiz  | Scooter      |        8.75
+(4 rows)
+
+
+
+==== Q14 - Courier performance
+How fast is each courier? (includes couriers with no deliveries)
+
+    courier    | vehicle_type | is_active | deliveries | avg_minutes | fastest_min | slowest_min 
+---------------+--------------+-----------+------------+-------------+-------------+-------------
+ Berk Tuna     | Motorbike    | f         |          0 |           0 |           0 |           0
+ Hasan Koc     | Motorbike    | t         |          8 |        45.5 |          30 |          56
+ Murat Yildiz  | Scooter      | t         |          7 |        45.6 |          24 |          67
+ Fatma Ozdemir | Car          | t         |         10 |        51.1 |          22 |          67
+ Sinan Karaca  | Bicycle      | t         |          7 |        51.9 |          25 |          70
+ Ali Cetin     | Bicycle      | t         |         10 |        57.2 |          42 |          73
+(6 rows)
+
+
+
+==== Q15 - Monthly sales report
+How do orders and sales develop month by month?
+
+  month  | month_name | orders | food_sales | sales_truncated | avg_order_rounded_up 
+---------+------------+--------+------------+-----------------+----------------------
+ 2026-09 | September  |     15 |     326.20 |             326 |                   22
+ 2026-10 | October    |     12 |     226.60 |             226 |                   19
+ 2026-11 | November   |     12 |     226.00 |             226 |                   19
+ 2026-12 | December   |      6 |     182.10 |             182 |                   31
+(4 rows)
+
+
+
+==== Q16 - Customer loyalty tiers
+How many customers fall into each spending tier?
+
+       tier       | customers | avg_spend | total_spend 
+------------------+-----------+-----------+-------------
+ 1 - Gold         |         2 |    176.25 |      352.50
+ 2 - Silver       |         8 |     71.96 |      575.70
+ 3 - Bronze       |         3 |     10.90 |       32.70
+ 4 - No purchases |         3 |      0.00 |           0
+(4 rows)
+
+
+
+==== Q17 - Largest orders (derived order total)
+What are the ten largest orders, and does the stored payment match the calculated total?
+
+ order_id | subtotal | discount_pct | delivery_fee | order_total | payment_amount | check_result 
+----------+----------+--------------+--------------+-------------+----------------+--------------
+       26 |    45.50 |            0 |         2.50 |       48.00 |          48.00 | match
+       14 |    46.00 |         5.00 |         3.00 |       46.70 |          46.70 | match
+        4 |    43.50 |            0 |         2.50 |       46.00 |          46.00 | match
+       48 |    50.50 |        15.00 |         2.50 |       45.43 |          45.43 | match
+       11 |    47.30 |        15.00 |         1.50 |       41.71 |          41.71 | match
+       45 |    37.00 |            0 |         2.50 |       39.50 |          39.50 | match
+       36 |    35.70 |            0 |         3.00 |       38.70 |          38.70 | match
+       43 |    33.00 |            0 |         1.50 |       34.50 |          34.50 | match
+       27 |    30.60 |            0 |         3.00 |       33.60 |          33.60 | match
+       15 |    31.50 |         5.00 |         2.50 |       32.43 |          32.43 | match
+(10 rows)
+
+
+
+==== Q18 - Peak ordering hours
+At what time of day do customers order?
+
+      time_slot       | orders | percent_of_orders 
+----------------------+--------+-------------------
+ Lunch (11:00-14:59)  |     24 |              50.0
+ Dinner (18:00-23:59) |     24 |              50.0
+(2 rows)
+
+
+
+==== Q19 - Top five best-selling menu items
+Which dishes sell the most units?
+
+   item_name   |   restaurant    | units_sold | sales 
+---------------+-----------------+------------+-------
+ Lentil Soup   | Anatolian Grill |         12 | 42.00
+ Quinoa Bowl   | Green Bowl      |         11 | 99.00
+ Chicken Shish | Anatolian Grill |         10 | 95.00
+ Greek Salad   | Green Bowl      |         10 | 55.00
+ Hummus Plate  | Anatolian Grill |          9 | 36.00
+(5 rows)
+
+
+
+==== Q20 - Payment-method breakdown
+How do customers pay, and how much money does each method bring in?
+
+ payment_method | payments | percent_of_payments | total_amount | avg_amount 
+----------------+----------+---------------------+--------------+------------
+ Credit Card    |       24 |                52.2 |       496.59 |      20.69
+ Cash           |       12 |                26.1 |       305.22 |      25.44
+ Online Wallet  |       10 |                21.7 |       268.60 |      26.86
+(3 rows)
+
+
+
+==== Q21 - Couriers who share the same vehicle type
+Which pairs of couriers could cover for each other?
+
+ vehicle_type | courier_1 |  courier_2   
+--------------+-----------+--------------
+ Bicycle      | Ali Cetin | Sinan Karaca
+ Motorbike    | Hasan Koc | Berk Tuna
+(2 rows)
+
+
+
+==== Q22 - Active customers in December OR customers who left a review
+Build a list of engaged customers for a newsletter.
+
+ customer_id 
+-------------
+           1
+           2
+           3
+           4
+           5
+           6
+           7
+           8
+           9
+          10
+          11
+          12
+(12 rows)
+
+
+
+==== Q23 - Customers who ordered from BOTH Pizza Napoli and Burger Barn
+Which customers like both Italian and American food?
+
+ customer_id | first_name | last_name 
+-------------+------------+-----------
+           2 | Mehmet     | Demir
+           3 | Elif       | Kaya
+(2 rows)
+
+
+
+==== Q24 - Customers who ordered but never wrote a review
+Whom should we remind to rate their orders?
+
+ customer_id | first_name | last_name 
+-------------+------------+-----------
+          14 | Irem       | Bulut
+(1 row)
+
+
+
+==== Q25 - Customer satisfaction and review rate
+How satisfied is each customer, and how often do they review?
+
+   customer    | orders | reviews | avg_rating_given | review_rate_pct 
+---------------+--------+---------+------------------+-----------------
+ Ayse Yilmaz   |      8 |       5 | 4.40             |            62.5
+ Elif Kaya     |      5 |       2 | 3.50             |            40.0
+ Mehmet Demir  |      5 |       3 | 3.67             |            60.0
+ Emre Sahin    |      4 |       2 | 3.50             |            50.0
+ Gamze Erdogan |      4 |       3 | 4.00             |            75.0
+ Burak Celik   |      3 |       2 | 3.50             |            66.7
+ Merve Aksoy   |      3 |       2 | 1.50             |            66.7
+ Oguz Kurt     |      3 |       2 | 4.00             |            66.7
+ Can Ozturk    |      2 |       2 | 4.50             |           100.0
+ Deniz Polat   |      2 |       1 | 1.00             |            50.0
+ Irem Bulut    |      1 |       0 | no reviews       |             0.0
+ Selin Aydin   |      1 |       1 | 4.00             |           100.0
+ Zeynep Arslan |      1 |       1 | 4.00             |           100.0
+(13 rows)
+
