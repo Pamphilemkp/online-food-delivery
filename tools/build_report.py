@@ -129,20 +129,17 @@ para("Online Food Delivery Platform", True, size=22, align=WD_ALIGN_PARAGRAPH.CE
 para("Database design, implementation and analytical queries (PostgreSQL)", italic=True, size=12,
      align=WD_ALIGN_PARAGRAPH.CENTER, space_after=60)
 para("Report due date: 20 December 2026", size=11, align=WD_ALIGN_PARAGRAPH.CENTER, space_after=4)
+para("Pamphile Kasongo Musonda (22328426)  -  Hephzibah Pelumi Adedeji (22605775)", True, size=12, align=WD_ALIGN_PARAGRAPH.CENTER, space_after=6)
 para("GitHub repository: https://github.com/Pamphilemkp/online-food-delivery", size=11, align=WD_ALIGN_PARAGRAPH.CENTER)
 doc.add_page_break()
 
 # ------------------------------------------------------- members & contributions
 doc.add_heading("Project members and their contributions", 1)
-para("Replace the placeholders below with the names, student numbers and contributions of every group member.", italic=True,
-     color=RGBColor(0xB0, 0x00, 0x20))
 table([["Member name", "Student no.", "Contribution"],
-       ["[Member 1 name]", "[student no.]", "[e.g. ER diagram and relational model]"],
-       ["[Member 2 name]", "[student no.]", "[e.g. DDL and cloud database setup]"],
-       ["[Member 3 name]", "[student no.]", "[e.g. DML and sample data]"],
-       ["[Member 4 name]", "[student no.]", "[e.g. SQL queries 1-13]"],
-       ["[Member 5 name]", "[student no.]", "[e.g. SQL queries 14-25 and report]"]],
-      widths=[5, 3, 9])
+       ["Pamphile Kasongo Musonda", "22328426", "ER diagram and relational model"],
+       ["Hephzibah Pelumi Adedeji", "22605775", "DDL and Supabase setup"],
+       ["Both members", "-", "Sample data (DML), SQL queries, documentation and project report"]],
+      widths=[5.5, 3, 8.5])
 
 # ------------------------------------------------------------------ introduction
 doc.add_heading("1. Introduction", 1)
